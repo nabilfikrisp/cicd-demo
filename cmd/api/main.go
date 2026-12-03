@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"log"
 	"os"
 	"os/signal"
@@ -14,7 +15,10 @@ import (
 	"github.com/nabilfikrisp/cicd-demo/internal/modules/service/usecase"
 )
 
-var version = "dev"
+//go:embed VERSION
+var versionFile string
+
+var version string
 var commit = "unknown"
 
 func main() {

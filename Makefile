@@ -1,7 +1,6 @@
 .PHONY: fmt lint test run build image
 
 IMAGE ?= cicd-demo
-VERSION ?= dev
 COMMIT ?= unknown
 
 fmt:
