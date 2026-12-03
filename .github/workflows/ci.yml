@@ -10,112 +10,62 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect changed components
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/changes.yml
+
+  lint-frontend:
+    name: lint frontend
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.frontend == 'true') }}
+    uses: ./.github/workflows/lint-frontend.yml
+
+  lint-backend:
+    name: lint backend
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.backend == 'true') }}
+    uses: ./.github/workflows/lint-backend.yml
+
+  test-backend:
+    name: test backend
+    needs: lint-backend
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/test-backend.yml
+
   lint:
     name: lint
+    needs: [changes, lint-frontend, lint-backend]
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - name: Run lint
-        uses: golangci/golangci-lint-action@v9
-        with:
-          version: v2.15.0
+      - name: Check lint results
+        if: cancelled() || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo 'Change detection or a lint job failed or was cancelled.' >&2
+          exit 1
 
   test:
     name: test
+    needs: test-backend
+    if: always() && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - name: Run tests with race detection
-        run: make test
+      - name: Check backend test result
+        if: always() && needs.test-backend.result != 'success'
+        run: |
+          echo 'Backend tests did not pass.' >&2
+          exit 1
 
   publish:
-    name: publish and notify Arcane
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, test]
-    runs-on: ubuntu-latest
-    concurrency:
-      group: production-main
-      cancel-in-progress: false
+    needs: [lint-frontend, lint-backend, test-backend]
+    uses: ./.github/workflows/publish.yml
     permissions:
       contents: read
       packages: write
       id-token: write
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Build image
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build \
-            --build-arg VERSION=dev \
-            --build-arg COMMIT="$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            -t "$image:$GITHUB_SHA" \
-            -t "$image:main" .
-      - name: Sign in to GHCR
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Push image
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker push "$image:$GITHUB_SHA"
-          head_sha="$(curl --fail --silent --show-error \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H 'Accept: application/vnd.github+json' \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" | jq -er '.object.sha')"
-          if [ "$head_sha" != "$GITHUB_SHA" ]; then
-            echo 'This run is stale; refusing to update the main image tag.' >&2
-            exit 1
-          fi
-          docker push "$image:main"
-      - name: Get Arcane gateway hostname
-        id: arcane
-        env:
-          ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
-        run: |
-          python3 -c 'import os, sys, urllib.parse
-          try:
-              url = urllib.parse.urlsplit(os.environ["ARCANE_WEBHOOK_URL"])
-              host = url.hostname
-              if url.scheme != "https" or not host or url.username or url.password or url.port not in (None, 443) or any(c in host for c in "\r\n,"):
-                  raise ValueError()
-          except ValueError:
-              sys.exit("Invalid Arcane webhook URL; an HTTPS URL on port 443 is required.")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              print("host=" + host, file=output)'
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OIDC_CLIENT_ID }}
-          audience: ${{ secrets.TS_OIDC_AUDIENCE }}
-          tags: tag:runner
-          ping: ${{ steps.arcane.outputs.host }}
-      - name: Notify Arcane
-        env:
-          ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
-        run: |
-          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --connect-timeout 10 --max-time 30 --request POST --url "$ARCANE_WEBHOOK_URL")" || {
-            echo 'Arcane webhook request failed.' >&2
-            exit 1
-          }
-          if [ "$status" != 202 ]; then
-            echo "Arcane webhook returned HTTP $status; expected 202." >&2
-            exit 1
-          fi
-          echo 'Arcane accepted the redeploy request.'
+    secrets:
+      TS_OIDC_CLIENT_ID: ${{ secrets.TS_OIDC_CLIENT_ID }}
+      TS_OIDC_AUDIENCE: ${{ secrets.TS_OIDC_AUDIENCE }}
+      ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}

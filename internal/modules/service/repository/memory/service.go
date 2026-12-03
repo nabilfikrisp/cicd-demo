@@ -49,3 +49,16 @@ func (r *ServiceRepository) List(ctx context.Context) ([]domain.Service, error) 
 	sort.Slice(services, func(i, j int) bool { return services[i].Name < services[j].Name })
 	return services, nil
 }
+
+func (r *ServiceRepository) Clear(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	r.services = make(map[string]domain.Service)
+	return nil
+}
