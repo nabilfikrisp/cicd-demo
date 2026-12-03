@@ -32,7 +32,8 @@ func TestHandlerMapsUsecaseErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := gin.New()
-			r.POST("/services", NewServiceHandler(failingServices{err: tc.err}).Create)
+			h := NewServiceHandler(failingServices{err: tc.err})
+			r.POST("/services", h.Create)
 			w := httptest.NewRecorder()
 			r.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/services", strings.NewReader(`{"name":"test"}`)))
 			if w.Code != tc.want {

@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #cddbf0;
+  --desktop-glow: #edf4ff;
+  --desktop-shade: #a8bcdf;
+  --foreground: #192746;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --primary: #305b21;
+  --primary-hover: #407331;
+  --primary-foreground: #ffffff;
+  --muted: #eef2fa;
+  --muted-foreground: #435679;
+  --secondary: var(--toolbar);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--task-pane);
+  --accent-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --destructive: #991b1b;
+  --destructive-surface: #fef2f2;
+  --success: #166534;
+  --success-surface: #f0fdf4;
+  --border: #c2cee5;
+  --input: #7487ac;
+  --ring: #315cba;
+  --window-title: #21449c;
+  --window-title-top: #3768c1;
+  --window-title-foreground: #ffffff;
+  --window-edge: #264999;
+  --window-highlight: #a3bef9;
+  --window-divider: #abbcdb;
+  --window-shadow: 0 1.25rem 3rem -1.15rem #223b7680;
+  --toolbar: #e9effa;
+  --task-pane: #e6ebf9;
+  --statusbar: #e2e9f6;
+  --utility-ink: #2a4d99;
+  --field-inset: inset 0 1px 2px #27477825;
+  --radius: 0.375rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #111a31;
+  --desktop-glow: #283c67;
+  --desktop-shade: #0c1326;
+  --foreground: #edf2ff;
+  --card: #19243e;
+  --primary: #9bd375;
+  --primary-hover: #b6e390;
+  --primary-foreground: #17290d;
+  --muted: #1c2b48;
+  --muted-foreground: #bccbe7;
+  --destructive: #ffb5be;
+  --destructive-surface: #352033;
+  --success: #b6f4a5;
+  --success-surface: #17302b;
+  --border: #425678;
+  --input: #7489b0;
+  --ring: #a9c4ff;
+  --window-title: #23449b;
+  --window-title-top: #375bb4;
+  --window-edge: #5078c6;
+  --window-highlight: #89a7ee;
+  --window-divider: #536990;
+  --window-shadow: 0 1.25rem 3rem -1.15rem #02050dd9;
+  --toolbar: #213253;
+  --task-pane: #233454;
+  --statusbar: #1d2c49;
+  --utility-ink: #b3c9ff;
+  --field-inset: inset 0 1px 2px #030a1b75;
+}
+
+@theme inline {
+  --font-sans: Tahoma, "Segoe UI", "Liberation Sans", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-window-title: var(--window-title);
+  --color-window-title-top: var(--window-title-top);
+  --color-window-title-foreground: var(--window-title-foreground);
+  --color-window-edge: var(--window-edge);
+  --color-window-highlight: var(--window-highlight);
+  --color-window-divider: var(--window-divider);
+  --color-toolbar: var(--toolbar);
+  --color-task-pane: var(--task-pane);
+  --color-statusbar: var(--statusbar);
+  --color-utility-ink: var(--utility-ink);
+  --radius-sm: calc(var(--radius) / 2);
+  --radius-lg: var(--radius);
+  --radius-window: 0.75rem;
+  --spacing-pane-gutter: min(1rem, 4vw);
+  --spacing-list-gutter: min(0.75rem, 3vw);
+  --text-page-title: 2rem;
+  --text-page-title--line-height: 1.2;
+  --container-console: 69rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-base text-foreground;
+    background-image:
+      radial-gradient(ellipse at 16% 0%, var(--desktop-glow), transparent 66%),
+      linear-gradient(150deg, var(--background), var(--desktop-shade));
+  }
+
+  #root {
+    @apply flex min-h-dvh flex-col;
+  }
+}
