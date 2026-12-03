@@ -96,13 +96,13 @@ environment:
 
 `BIND_HOST` defaults to all interfaces, and `PORT` defaults to `3003`. The application uses the immediate TCP peer's IP unless it matches an explicit CIDR in the comma-separated `TRUSTED_PROXY_CIDRS` setting and supplies a valid `CF-Connecting-IP` header. Trust only the connector's immediate peer address. With the loopback configuration, local host processes that reach the app can also supply this header. If the app stays on a Docker bridge with a loopback-only host port mapping, the immediate peer may be the bridge gateway. Verify the observed peer before configuring trust, and keep the origin private.
 
-To build a versioned image:
+The `cmd/api/VERSION` file sets the application version. Update it before building or merging to `main` to publish a new version. To build an image with the current version and commit, run:
 
 ```bash
-make image VERSION=1.0.0 COMMIT="$(git rev-parse HEAD)" IMAGE=cicd-demo:1.0.0
-docker run --rm -p 3003:3003 cicd-demo:1.0.0
+make image COMMIT="$(git rev-parse HEAD)"
+docker run --rm -p 3003:3003 cicd-demo
 ```
 
-`/api/version` reports the supplied version and commit, or `dev` and `unknown` by default. Existing deployment probes can continue using `/health` and `/version`. A local build can include uncommitted changes that the commit SHA doesn't describe.
+`/api/version`, `/version`, and the UI footer report the version embedded at build time and the commit. CI embeds the full commit SHA. Local builds report an `unknown` commit unless you supply `COMMIT` when building the image. To override the version for a local image build, pass `VERSION` to `make image`. A local build can include uncommitted changes that the commit SHA doesn't describe.
 
 The Docker image defaults to Gin's release mode. Set `GIN_MODE=debug` when running the container to enable debug mode; local runs use Gin's default unless `GIN_MODE` is set.

@@ -1,12 +1,14 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log"
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -23,9 +25,10 @@ func newServer(serviceHandler *handler.ServiceHandler, createMiddleware gin.Hand
 	if frontendDir == "" {
 		frontendDir = "frontend/dist"
 	}
+	buildVersion := cmp.Or(version, strings.TrimSpace(versionFile))
 	return &http.Server{
 		Addr:              net.JoinHostPort(os.Getenv("BIND_HOST"), port),
-		Handler:           httpserver.NewRouter(serviceHandler, createMiddleware, version, commit, frontendDir),
+		Handler:           httpserver.NewRouter(serviceHandler, createMiddleware, buildVersion, commit, frontendDir),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
