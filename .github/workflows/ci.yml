@@ -30,7 +30,7 @@ jobs:
   test-backend:
     name: test backend
     needs: lint-backend
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.lint-backend.result == 'success' }}
     uses: ./.github/workflows/test-backend.yml
 
   lint:
@@ -53,13 +53,18 @@ jobs:
     steps:
       - name: Check backend test result
         if: always() && needs.test-backend.result != 'success'
+        env:
+          BACKEND_TEST_RESULT: ${{ needs.test-backend.result }}
         run: |
-          echo 'Backend tests did not pass.' >&2
+          echo "::error::Backend test job result: $BACKEND_TEST_RESULT"
           exit 1
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [lint-frontend, lint-backend, test-backend]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          needs.lint-frontend.result == 'success' && needs.lint-backend.result == 'success' &&
+          needs.test-backend.result == 'success' }}
     uses: ./.github/workflows/publish.yml
     permissions:
       contents: read
