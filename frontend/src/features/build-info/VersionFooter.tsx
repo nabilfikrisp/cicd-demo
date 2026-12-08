@@ -16,11 +16,15 @@ export function VersionFooter() {
   const status = getBuildStatusMessage(buildQuery, hasCommit);
 
   return (
-    <footer className="border-t border-window-divider bg-statusbar px-pane-gutter py-2.5 text-sm text-muted-foreground sm:px-6">
+    <footer
+      id="build-details"
+      tabIndex={-1}
+      className="mx-1 mb-1 theme-status-strip px-pane-gutter py-2.5"
+    >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <span className="inline-flex items-center gap-2 font-bold text-foreground">
           <GitCommitHorizontal
-            className="size-4 shrink-0 text-utility-ink"
+            className="size-4 shrink-0 theme-icon"
             aria-hidden="true"
           />
           Build details
@@ -45,9 +49,9 @@ export function VersionFooter() {
             {showRetry && (
               <Button
                 type="button"
-                variant="outline"
+                variant="desktop"
                 size="sm"
-                className="touch-manipulation aria-disabled:opacity-70"
+                className="h-auto min-h-9 py-1.5 whitespace-normal"
                 aria-disabled={isFetching}
                 onFocus={() => setRetryHasFocus(true)}
                 onBlur={() => setRetryHasFocus(false)}
@@ -88,9 +92,9 @@ function getBuildStatusMessage(
 
 function BuildDetail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-wrap gap-x-2 rounded-sm border border-window-divider bg-card/50 px-2 py-0.5 shadow-(--field-inset)">
+    <div className="flex min-w-0 flex-wrap gap-x-2 theme-data-surface px-2.5 py-1">
       <dt>{label}</dt>
-      <dd className="min-w-0 font-mono wrap-anywhere text-foreground">
+      <dd className="min-w-0 theme-build-value wrap-anywhere">
         {value ? <span translate="no">{value}</span> : "Unavailable"}
       </dd>
     </div>

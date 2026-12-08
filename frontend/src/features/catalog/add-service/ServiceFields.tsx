@@ -46,7 +46,8 @@ export function ServiceNameField({
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor="service-name">Service name</FieldLabel>
       <Input
-        className="min-h-11 rounded-sm bg-card shadow-(--field-inset) transition-none read-only:bg-muted dark:bg-card"
+        variant="desktop"
+        className="min-h-11"
         id="service-name"
         name="name"
         placeholder="e.g. Billing API…"
@@ -95,10 +96,11 @@ export function ServiceDescriptionField({
         <span className="font-normal text-muted-foreground">(optional)</span>
       </FieldLabel>
       <Textarea
-        className="max-h-32 min-h-11 resize-y overflow-y-auto rounded-sm bg-card shadow-(--field-inset) transition-none read-only:bg-muted md:max-h-40 dark:bg-card"
+        variant="desktop"
+        className="max-h-40 min-h-18 resize-y overflow-y-auto"
         id="service-description"
         name="description"
-        rows={1}
+        rows={2}
         placeholder="e.g. Handles invoices…"
         value={value}
         onChange={(event) => onChange(event.target.value)}

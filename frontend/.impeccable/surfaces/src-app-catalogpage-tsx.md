@@ -16,14 +16,14 @@ Mode: Operate. A CI/CD learner adds a disposable service, finds it in the catalo
 
 ## Direction contract
 
-**THESIS** — Treat the catalog as one application workspace. The entry form and list are two parts of the same task.
+**Thesis.** A late-1990s desktop utility for adding demo services and inspecting the deployment.
 
-**OWN-WORLD** — Early-2000s desktop utility, interpreted through cobalt title chrome, a lavender task pane, an inset catalog, and a blue-gray status rail. Compact UI typography, with monospace for build values.
+**Visual language.** A teal desktop frames a square silver window with a blue title bar. Raised edges mark controls and sunken edges mark editable or readable surfaces. System sans is used for the interface and monospace for build values.
 
-**STORY** — Add a service in the task pane, see the named confirmation and marked row, then confirm the build in the status rail. Retain keyboard recovery, refresh, and both themes.
+**Story.** Add a service, see confirmation and the new row, and check the running build in the status strip. Desktop shortcuts move keyboard focus to their destinations.
 
-**FIRST VIEWPORT** — A centered single window. The title bar and page heading span both columns. The form appears on the left and the wider catalog on the right, with build details below. On phones the form precedes the catalog. The green Add service button leads.
+**First viewport.** The window opens with the product title bar and the catalog heading. The narrower form and wider catalog sit beside each other on desktop and stack on narrow screens. Add service is the primary raised button.
 
-**FORM** — Explorer workspace, approved by the user. Dealt position 4, seed:a6186a55eb7c51ae.
+**Form.** The user requested a Windows 97 look alike. The existing catalog supplied the side-by-side workspace. The direction was developed directly from that brief and the existing page.
 
-**FINISH** — unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+**Finish.** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
