@@ -13,21 +13,18 @@ export function ServiceFormView({
 }: ReturnType<typeof useServiceForm>) {
   return (
     <section
-      className="min-w-0 border-b border-window-divider bg-task-pane px-pane-gutter pt-4 pb-5 sm:px-6 md:border-e md:border-b-0"
+      className="min-w-0 theme-panel px-3.5 pt-2 pb-4 sm:px-4"
       aria-labelledby="add-heading"
     >
       <h2
         id="add-heading"
-        className="mb-2 flex min-h-11 items-center gap-2 text-base font-bold"
+        className="mb-2 flex min-h-11 items-center gap-2 border-b theme-divider theme-section-heading"
       >
-        <SquarePlus
-          className="size-4 shrink-0 text-utility-ink"
-          aria-hidden="true"
-        />
+        <SquarePlus className="size-4 shrink-0 theme-icon" aria-hidden="true" />
         Add a service
       </h2>
       <form
-        className="grid grid-cols-1 gap-3.5"
+        className="grid grid-cols-1 gap-3"
         autoComplete="off"
         noValidate
         onSubmit={handleSubmit}
@@ -99,7 +96,8 @@ function ServiceFormActions({
         type="submit"
         name="submit-service"
         size="touch"
-        className="h-auto min-h-11 w-full border-primary bg-linear-to-b from-primary-hover to-primary px-4 py-2 whitespace-normal shadow-xs hover:from-primary hover:to-primary aria-disabled:cursor-wait aria-disabled:border-input aria-disabled:bg-muted aria-disabled:bg-none aria-disabled:text-muted-foreground sm:w-auto"
+        variant="desktop"
+        className="h-auto min-h-11 w-full min-w-36 py-2 whitespace-normal theme-primary-action sm:w-auto"
         aria-disabled={pending}
       >
         <Plus className="size-4 shrink-0" aria-hidden="true" />
@@ -108,7 +106,7 @@ function ServiceFormActions({
       <div className="w-full">
         <div role="status">
           {savedName && (
-            <p className="mb-3 flex min-w-0 items-start gap-2 rounded-sm border border-success/40 bg-success-surface px-2.5 py-2 text-sm wrap-anywhere text-success">
+            <p className="mb-3 flex min-w-0 items-start gap-2 theme-success px-2.5 py-2 wrap-anywhere">
               <CircleCheck
                 className="mt-0.5 size-4 shrink-0"
                 aria-hidden="true"
@@ -119,9 +117,9 @@ function ServiceFormActions({
             </p>
           )}
         </div>
-        <p className="flex items-start gap-2 border-t border-window-divider pt-3 text-sm text-muted-foreground">
+        <p className="flex items-start gap-2 border-t theme-divider theme-note pt-3">
           <Clock3
-            className="mt-0.5 size-3.5 shrink-0 text-utility-ink"
+            className="mt-0.5 size-3.5 shrink-0 theme-icon"
             aria-hidden="true"
           />
           The catalog clears hourly and when the app restarts.

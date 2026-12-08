@@ -1,0 +1,241 @@
+:root {
+  color-scheme: light;
+  --interface-font: Tahoma, Verdana, "DejaVu Sans", sans-serif;
+  --background: #087b79;
+  --foreground: #171b21;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --chrome: #d1d1cb;
+  --panel: #e2e2dc;
+  --highlight: #ffffff;
+  --edge-light: #e9e9e3;
+  --edge-shade: #747873;
+  --edge-dark: #303936;
+  --primary: var(--chrome);
+  --primary-foreground: var(--foreground);
+  --primary-hover: var(--edge-light);
+  --muted: var(--panel);
+  --muted-foreground: #474d52;
+  --secondary: var(--chrome);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--panel);
+  --accent-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --destructive: #971f20;
+  --destructive-surface: #fff0eb;
+  --success: #21562c;
+  --success-surface: #e7f2dd;
+  --border: #b2b4ae;
+  --input: var(--edge-shade);
+  --ring: #172c77;
+  --title-start: #182b75;
+  --title-end: #285d9c;
+  --title-ink: #ffffff;
+  --selection-fill: var(--title-start);
+  --selection-ink: var(--title-ink);
+  --utility-ink: #234583;
+  --shortcut-ink: #ffffff;
+  --radius: 0px;
+  --bevel-raised:
+    inset 1px 1px var(--highlight), inset -1px -1px var(--edge-dark),
+    inset 2px 2px var(--edge-light), inset -2px -2px var(--edge-shade);
+  --bevel-inset:
+    inset 1px 1px var(--edge-shade), inset -1px -1px var(--highlight),
+    inset 2px 2px var(--edge-dark), inset -2px -2px var(--edge-light);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #103c43;
+  --foreground: #f1f2eb;
+  --card: #272e33;
+  --chrome: #41494c;
+  --panel: #343c40;
+  --highlight: #858f91;
+  --edge-light: #515d60;
+  --edge-shade: #20282a;
+  --edge-dark: #101516;
+  --muted-foreground: #ced5d6;
+  --destructive: #ffc2bb;
+  --destructive-surface: #4b282a;
+  --success: #bce7af;
+  --success-surface: #253c31;
+  --border: #606d72;
+  --input: var(--border);
+  --ring: #bfdaff;
+  --title-start: #191d4d;
+  --title-end: #355281;
+  --utility-ink: #c2d9ff;
+}
+
+@theme inline {
+  --font-sans: var(--interface-font);
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chrome: var(--chrome);
+  --color-panel: var(--panel);
+  --color-edge-light: var(--edge-light);
+  --color-edge-shade: var(--edge-shade);
+  --color-title-start: var(--title-start);
+  --color-title-end: var(--title-end);
+  --color-title-ink: var(--title-ink);
+  --color-utility-ink: var(--utility-ink);
+  --color-shortcut-ink: var(--shortcut-ink);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+}
+
+@utility bevel-raised {
+  box-shadow: var(--bevel-raised);
+}
+
+@utility bevel-inset {
+  box-shadow: var(--bevel-inset);
+}
+
+/* Components own layout. These roles define their visual treatment. */
+@layer utilities {
+  .theme-window {
+    @apply bg-chrome bevel-raised;
+  }
+
+  .theme-icon-tile {
+    @apply bg-chrome bevel-raised;
+  }
+
+  .theme-panel {
+    @apply bg-panel bevel-raised;
+  }
+
+  .theme-data-surface {
+    @apply bg-card bevel-inset;
+  }
+
+  .theme-status-strip {
+    @apply bg-panel text-sm text-muted-foreground bevel-inset focus-visible:outline-2 focus-visible:outline-ring;
+  }
+
+  .theme-title-bar {
+    @apply bg-linear-to-r from-title-start to-title-end text-title-ink;
+  }
+
+  .theme-title-option {
+    @apply text-xs text-title-ink;
+  }
+
+  .theme-title-select {
+    @apply rounded-sm border border-edge-shade bg-card text-foreground text-xs touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-title-ink;
+  }
+
+  .theme-title-checkbox {
+    @apply accent-title-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-title-ink;
+  }
+
+  .theme-shortcut {
+    @apply text-center text-xs text-shortcut-ink focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-shortcut-ink;
+  }
+
+  .theme-shortcut-label {
+    @apply group-hover:underline;
+  }
+
+  .theme-shortcut-icon {
+    @apply bg-chrome text-utility-ink bevel-raised group-hover:bg-edge-light group-active:bevel-inset;
+  }
+
+  .theme-icon {
+    @apply text-utility-ink;
+  }
+
+  .theme-page-heading {
+    @apply text-xl leading-tight font-bold sm:text-2xl;
+  }
+
+  .theme-section-heading {
+    @apply text-sm font-bold;
+  }
+
+  .theme-note {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .theme-divider {
+    @apply border-edge-shade;
+  }
+
+  .theme-table-header {
+    @apply bg-chrome text-xs;
+  }
+
+  .theme-column-header {
+    @apply bevel-raised;
+  }
+
+  .theme-table-row {
+    @apply border-b border-border text-sm data-recent:bg-success-surface;
+  }
+
+  .theme-table-description {
+    @apply border-s border-border text-muted-foreground;
+  }
+
+  .theme-success {
+    @apply rounded-sm border border-success/40 bg-success-surface text-sm text-success;
+  }
+
+  .theme-build-value {
+    @apply font-mono text-foreground;
+  }
+
+  .theme-focus {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+
+  .theme-skip-link {
+    @apply focus:rounded-sm focus:bg-card focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring;
+  }
+
+  .theme-link-group {
+    @apply [&>a]:font-semibold [&>a]:text-utility-ink;
+  }
+
+  .theme-action {
+    @apply touch-manipulation rounded-none border-0 bg-chrome text-foreground bevel-raised hover:bg-edge-light active:not-aria-[haspopup]:translate-y-0 active:bevel-inset focus-visible:outline-dotted focus-visible:outline-offset-[-5px] focus-visible:ring-0 aria-disabled:cursor-wait aria-disabled:text-muted-foreground;
+  }
+
+  .theme-action[data-size="touch"]:focus-visible {
+    @apply outline-offset-2;
+  }
+
+  .theme-primary-action {
+    @apply outline-1 -outline-offset-1 outline-edge-shade;
+  }
+
+  .theme-field {
+    @apply rounded-none border-transparent bg-card bevel-inset transition-none read-only:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:ring-0 aria-invalid:ring-3 dark:bg-card dark:read-only:bg-muted;
+  }
+}

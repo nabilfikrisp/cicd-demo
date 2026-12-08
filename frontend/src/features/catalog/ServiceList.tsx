@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Server } from "lucide-react";
+import { FolderOpen, RefreshCw, Server } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,29 +37,27 @@ export function ServiceList({ recentServiceId }: { recentServiceId?: string }) {
 
   return (
     <section
-      className="flex min-w-0 flex-col px-pane-gutter pt-4 pb-5 sm:px-6"
+      className="flex min-w-0 flex-col theme-panel p-2"
       aria-labelledby="services-heading"
     >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 pb-2">
         <h2
           id="services-heading"
-          className="flex items-center gap-2 text-base font-bold"
+          tabIndex={-1}
+          className="flex scroll-mt-4 items-center gap-2 theme-section-heading theme-focus"
         >
-          <Server
-            className="size-4 shrink-0 text-utility-ink"
+          <FolderOpen
+            className="size-4 shrink-0 theme-icon"
             aria-hidden="true"
           />
           Services
         </h2>
         <div className="flex flex-wrap items-center gap-x-2.5">
-          <span
-            role="status"
-            className="text-sm text-muted-foreground tabular-nums"
-          >
+          <span role="status" className="theme-note tabular-nums">
             {status}
           </span>
           <Button
-            variant="outline"
+            variant="desktop"
             size="touch"
             type="button"
             aria-label={
@@ -68,7 +66,7 @@ export function ServiceList({ recentServiceId }: { recentServiceId?: string }) {
                 : "Refresh services"
             }
             aria-disabled={isFetching}
-            className="h-auto min-h-11 gap-1.5 rounded-sm border-window-divider bg-linear-to-b from-card to-toolbar px-2.5 py-2 whitespace-normal text-utility-ink hover:bg-toolbar aria-disabled:cursor-wait dark:border-window-divider dark:hover:bg-toolbar"
+            className="h-auto min-h-11 gap-1.5 px-3 py-2 whitespace-normal"
             onClick={() => {
               if (!isFetching) void refetch({ cancelRefetch: false });
             }}
@@ -80,7 +78,7 @@ export function ServiceList({ recentServiceId }: { recentServiceId?: string }) {
       </div>
       <div
         aria-busy={isFetching}
-        className="flex min-h-42 flex-1 flex-col rounded-sm border border-window-divider bg-card shadow-(--field-inset) md:min-h-60"
+        className="flex min-h-56 flex-1 flex-col theme-data-surface p-0.5 md:min-h-72"
       >
         {error && (
           <Alert variant="destructive" className="m-3 w-auto">
@@ -111,18 +109,37 @@ export function ServiceList({ recentServiceId }: { recentServiceId?: string }) {
             </AlertDescription>
           </Alert>
         )}
+        <table className="w-full table-fixed border-collapse text-left">
+          <caption className="sr-only">Catalog entries</caption>
+          <thead>
+            <tr className="theme-table-header">
+              <th scope="col" className="w-2/5 px-2.5 py-2 theme-column-header">
+                Name
+              </th>
+              <th scope="col" className="px-2.5 py-2 theme-column-header">
+                Description
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {services?.map((service) => (
+              <ServiceRow
+                key={service.id}
+                wasJustAdded={service.id === recentServiceId}
+                service={service}
+              />
+            ))}
+          </tbody>
+        </table>
         {isFetching && count === undefined && !error && (
           <p
-            className="m-auto px-4 py-6 text-center text-sm text-muted-foreground"
+            className="m-auto px-4 py-6 text-center theme-note"
             aria-hidden="true"
           >
             Loading services…
           </p>
         )}
         {count === 0 && !error && <ServiceListEmpty />}
-        {services && services.length > 0 && (
-          <ServiceRows services={services} recentServiceId={recentServiceId} />
-        )}
       </div>
     </section>
   );
@@ -130,56 +147,20 @@ export function ServiceList({ recentServiceId }: { recentServiceId?: string }) {
 
 function ServiceListEmpty() {
   return (
-    <Empty className="border-0 p-4 sm:p-6">
+    <Empty className="flex-1 border-0 p-4 sm:p-6">
       <EmptyHeader>
-        <EmptyMedia className="mb-1.5 grid size-11 place-items-center rounded-md border border-window-divider bg-toolbar text-utility-ink">
-          <Server className="size-5" aria-hidden="true" />
+        <EmptyMedia className="mb-1 grid size-11 place-items-center theme-icon-tile theme-icon">
+          <Server className="size-6" aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle className="text-base font-bold">No services yet</EmptyTitle>
-        <EmptyDescription className="[&>a]:font-semibold [&>a]:text-utility-ink">
-          <a
-            href="#service-name"
-            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
+        <EmptyDescription className="theme-link-group">
+          <a href="#service-name" className="theme-focus">
             Add a service
           </a>{" "}
           to start the catalog.
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-  );
-}
-
-function ServiceRows({
-  services,
-  recentServiceId,
-}: {
-  services: Service[];
-  recentServiceId?: string;
-}) {
-  return (
-    <>
-      <div
-        className="hidden grid-cols-5 gap-x-4 border-b border-window-divider bg-toolbar px-list-gutter py-2 text-xs font-bold text-muted-foreground md:grid"
-        aria-hidden="true"
-      >
-        <span className="col-span-2">Name</span>
-        <span className="col-span-3">Description</span>
-      </div>
-      <ul
-        className="divide-y divide-border"
-        role="list"
-        aria-label="Catalog entries"
-      >
-        {services.map((service) => (
-          <ServiceRow
-            key={service.id}
-            wasJustAdded={service.id === recentServiceId}
-            service={service}
-          />
-        ))}
-      </ul>
-    </>
   );
 }
 
@@ -191,32 +172,30 @@ function ServiceRow({
   wasJustAdded: boolean;
 }) {
   return (
-    <li
+    <tr
       data-recent={wasJustAdded || undefined}
-      className="grid gap-x-4 gap-y-1 px-list-gutter py-3 text-sm wrap-anywhere data-[recent]:bg-success-surface md:grid-cols-5"
+      className="theme-table-row wrap-anywhere"
     >
-      <div className="flex min-w-0 items-start gap-2 md:col-span-2">
-        <Server
-          className="mt-0.5 hidden size-3.5 shrink-0 text-utility-ink md:block"
-          aria-hidden="true"
-        />
-        <div className="min-w-0">
-          <h3 className="font-semibold" dir="auto">
-            {service.name}
-          </h3>
-          {wasJustAdded && (
-            <p className="text-xs font-medium text-success">Just added</p>
-          )}
+      <th scope="row" className="px-2.5 py-2.5 align-top font-semibold">
+        <div className="flex items-start gap-1.5">
+          <Server
+            className="mt-0.5 hidden size-3.5 shrink-0 theme-icon sm:block"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <span dir="auto">{service.name}</span>
+            {wasJustAdded && (
+              <p className="text-xs font-medium text-success">Just added</p>
+            )}
+          </div>
         </div>
-      </div>
-      {service.description && (
-        <p
-          className="whitespace-pre-wrap text-muted-foreground md:col-span-3"
-          dir="auto"
-        >
-          {service.description}
-        </p>
-      )}
-    </li>
+      </th>
+      <td
+        className="theme-table-description px-2.5 py-2.5 align-top whitespace-pre-wrap"
+        dir="auto"
+      >
+        {service.description}
+      </td>
+    </tr>
   );
 }

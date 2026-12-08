@@ -1,90 +1,70 @@
 ---
 name: "CI/CD Demo"
-description: "An Explorer workspace for a demo service catalog and its deployed build details."
+description: "A late-1990s desktop utility for demo services and deployed build details."
 colors:
-  primary: "#305b21"
-  primary-hover: "#407331"
-  primary-foreground: "#ffffff"
-  window-title: "#21449c"
-  window-title-top: "#3768c1"
-  window-title-foreground: "#ffffff"
-  window-edge: "#264999"
-  window-highlight: "#a3bef9"
-  utility-ink: "#2a4d99"
-  task-pane: "#e6ebf9"
-  ring: "#315cba"
-  success: "#166534"
-  success-surface: "#f0fdf4"
-  destructive: "#991b1b"
-  destructive-surface: "#fef2f2"
-  background: "#cddbf0"
-  desktop-glow: "#edf4ff"
-  desktop-shade: "#a8bcdf"
-  foreground: "#192746"
+  background: "#087b79"
+  chrome: "#d1d1cb"
+  panel: "#e2e2dc"
   card: "#ffffff"
-  muted: "#eef2fa"
-  muted-foreground: "#435679"
-  window-divider: "#abbcdb"
-  toolbar: "#e9effa"
-  statusbar: "#e2e9f6"
-  border: "#c2cee5"
-  input: "#7487ac"
-  dark-primary: "#9bd375"
-  dark-primary-hover: "#b6e390"
-  dark-primary-foreground: "#17290d"
-  dark-window-title: "#23449b"
-  dark-window-title-top: "#375bb4"
-  dark-window-edge: "#5078c6"
-  dark-window-highlight: "#89a7ee"
-  dark-utility-ink: "#b3c9ff"
-  dark-task-pane: "#233454"
-  dark-ring: "#a9c4ff"
-  dark-success: "#b6f4a5"
-  dark-success-surface: "#17302b"
-  dark-destructive: "#ffb5be"
-  dark-destructive-surface: "#352033"
-  dark-background: "#111a31"
-  dark-desktop-glow: "#283c67"
-  dark-desktop-shade: "#0c1326"
-  dark-foreground: "#edf2ff"
-  dark-card: "#19243e"
-  dark-muted: "#1c2b48"
-  dark-muted-foreground: "#bccbe7"
-  dark-window-divider: "#536990"
-  dark-toolbar: "#213253"
-  dark-statusbar: "#1d2c49"
-  dark-border: "#425678"
-  dark-input: "#7489b0"
+  foreground: "#171b21"
+  muted-foreground: "#474d52"
+  highlight: "#ffffff"
+  edge-light: "#e9e9e3"
+  edge-shade: "#747873"
+  edge-dark: "#303936"
+  border: "#b2b4ae"
+  title-start: "#182b75"
+  title-end: "#285d9c"
+  title-ink: "#ffffff"
+  shortcut-ink: "#ffffff"
+  utility-ink: "#234583"
+  ring: "#172c77"
+  success: "#21562c"
+  success-surface: "#e7f2dd"
+  destructive: "#971f20"
+  destructive-surface: "#fff0eb"
+  dark-background: "#103c43"
+  dark-chrome: "#41494c"
+  dark-panel: "#343c40"
+  dark-card: "#272e33"
+  dark-foreground: "#f1f2eb"
+  dark-muted-foreground: "#ced5d6"
+  dark-highlight: "#858f91"
+  dark-edge-light: "#515d60"
+  dark-edge-shade: "#20282a"
+  dark-edge-dark: "#101516"
+  dark-border: "#606d72"
+  dark-title-start: "#191d4d"
+  dark-title-end: "#355281"
+  dark-utility-ink: "#c2d9ff"
+  dark-ring: "#bfdaff"
+  dark-success: "#bce7af"
+  dark-success-surface: "#253c31"
+  dark-destructive: "#ffc2bb"
+  dark-destructive-surface: "#4b282a"
 typography:
   page-title:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
-    fontSize: "2rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.025em"
-  page-title-compact:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
+    fontFamily: 'Tahoma, Verdana, "DejaVu Sans", sans-serif'
     fontSize: "1.5rem"
     fontWeight: 700
-    lineHeight: 1.3333333333333333
-    letterSpacing: "-0.025em"
-  section-title:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
-    fontSize: "1rem"
+    lineHeight: 1.25
+  page-title-compact:
+    fontFamily: 'Tahoma, Verdana, "DejaVu Sans", sans-serif'
+    fontSize: "1.25rem"
     fontWeight: 700
-    lineHeight: 1.5
+    lineHeight: 1.25
   body:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
+    fontFamily: 'Tahoma, Verdana, "DejaVu Sans", sans-serif'
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.4285714285714286
-  label:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
+  section-title:
+    fontFamily: 'Tahoma, Verdana, "DejaVu Sans", sans-serif'
     fontSize: "0.875rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.4285714285714286
   small-label:
-    fontFamily: 'Tahoma, "Segoe UI", "Liberation Sans", sans-serif'
+    fontFamily: 'Tahoma, Verdana, "DejaVu Sans", sans-serif'
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.3333333333333333
@@ -94,78 +74,76 @@ typography:
     fontWeight: 400
     lineHeight: 1.4285714285714286
 rounded:
-  sm: "0.1875rem"
-  lg: "0.375rem"
-  window: "0.75rem"
+  square: "0px"
 spacing:
   unit: "0.25rem"
   control-gap: "0.5rem"
-  pane-gutter: "min(1rem, 4vw)"
-  pane-gutter-wide: "1.5rem"
-  list-gutter: "min(0.75rem, 3vw)"
+  pane-gutter: "clamp(0.75rem, 3vw, 1.375rem)"
 components:
   workspace:
-    backgroundColor: "{colors.card}"
+    backgroundColor: "{colors.chrome}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.window}"
+    rounded: "{rounded.square}"
+    padding: "0.25rem"
   title-bar:
-    backgroundColor: "{colors.window-title}"
-    textColor: "{colors.window-title-foreground}"
-    padding: "0 0.75rem"
+    backgroundColor: "{colors.title-start}"
+    textColor: "{colors.title-ink}"
+    typography: "{typography.section-title}"
+    padding: "0 0.625rem"
   task-pane:
-    backgroundColor: "{colors.task-pane}"
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.foreground}"
-    padding: "1rem min(1rem, 4vw) 1.25rem"
-  catalog-inset:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.sm}"
+    padding: "0.5rem 0.875rem 1rem"
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-foreground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.square}"
     padding: "0.5rem 1rem"
-    height: "2.75rem"
   button-primary-hover:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.edge-light}"
   button-refresh:
-    backgroundColor: "{colors.toolbar}"
-    textColor: "{colors.utility-ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "0.5rem 0.625rem"
-    height: "2.75rem"
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.square}"
+    padding: "0.5rem 0.75rem"
   field-name:
     backgroundColor: "{colors.card}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.square}"
     padding: "0.25rem 0.625rem"
-    height: "2.75rem"
   field-description:
     backgroundColor: "{colors.card}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.square}"
     padding: "0.5rem 0.625rem"
   theme-switch:
-    backgroundColor: "{colors.window-title}"
-    textColor: "{colors.window-title-foreground}"
-    height: "2.75rem"
+    textColor: "{colors.title-ink}"
+    typography: "{typography.small-label}"
+  desktop-shortcut:
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.shortcut-ink}"
+    typography: "{typography.small-label}"
+    rounded: "{rounded.square}"
+  catalog-inset:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.square}"
+    padding: "0.125rem"
   build-footer:
-    backgroundColor: "{colors.statusbar}"
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.muted-foreground}"
     typography: "{typography.body}"
-    padding: "0.625rem min(1rem, 4vw)"
+    padding: "0.625rem clamp(0.75rem, 3vw, 1.375rem)"
   build-value:
+    backgroundColor: "{colors.card}"
     textColor: "{colors.foreground}"
     typography: "{typography.build-value}"
-    rounded: "{rounded.sm}"
-    padding: "0.125rem 0.5rem"
+    padding: "0.25rem 0.625rem"
   form-success:
     backgroundColor: "{colors.success-surface}"
     textColor: "{colors.success}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.square}"
     padding: "0.5rem 0.625rem"
 ---
 
@@ -173,80 +151,58 @@ components:
 
 ## Overview
 
-**Creative North Star: "Explorer workspace"**
+**Creative North Star: "Late-1990s desktop utility"**
 
-CI/CD Demo uses one compact window inspired by early-2000s desktop utilities. A cobalt title bar frames the workspace. A tinted task pane holds the form, an inset catalog shows its results, and a status footer identifies the running build.
+A teal desktop surrounds a silver window with a blue title bar. Square controls and crisp bevels give the interface the feel of a late-1990s desktop utility. The service form, catalog, and build details each have a distinct surface.
 
-The workspace uses its own product mark and control labels. Light mode is the default. The title bar contains the Dark mode switch, and the browser remembers the selected theme.
+Retro and light mode are the defaults. The title bar offers a Theme picker and a separate Dark mode checkbox. The browser remembers both preferences.
+
+**Key Characteristics:**
+
+- Teal desktop, silver chrome, and a blue title bar
+- Raised controls and sunken work surfaces
+- Compact Tahoma typography with monospace build values
 
 ## Colors
 
-### Primary
-
-- **Action green** leads the form and darkens to a solid fill on hover. Both themes give the Add service label its own foreground token.
-
-### Secondary
-
-- **Cobalt title chrome** uses a vertical gradient and a lighter top edge. White title text and the theme control stay readable over the title bar.
-- **Utility blue** marks action icons, the refresh control, and the empty catalog link. The task pane is pale lavender in light mode and slate blue in dark mode.
-
-### Tertiary
-
-- **Success green** on a tinted surface marks the latest entry. Red text and a separate alert surface identify errors. Pair each feedback color with a label or message.
-
-### Neutral
-
-- A pale blue desktop surrounds white work surfaces and a blue-gray footer. Dark mode uses navy surfaces with distinct workspace, pane, and footer tones. Muted text supports field hints, service counts, and status messages.
-- Separate surface edges with the window divider. Keep a stronger outline on fields and a visible keyboard focus ring on interactive controls.
+- **Title blue** runs horizontally across the title bar and pairs with white text. Utility blue marks icons and links. Both themes use a dedicated focus color.
+- **Teal** frames the window. The light theme uses silver chrome, lighter gray panes, and white work surfaces. Dark mode moves those surfaces to charcoal over deep teal.
+- **Green and red** identify success and errors. Pair feedback colors with a label or message.
 
 ## Typography
 
-- Use the Tahoma system stack for headings, fields, labels, and text. The product name and section titles stay compact while the page heading anchors the workspace.
-- Set the page heading in bold at `1.5rem`, rising to `2rem` at `40rem`. Set section headings at `1rem`. Use `0.875rem` for control labels and service rows, and `0.75rem` for catalog column labels and the recent-entry label.
-- Keep the version and commit values in monospace. Allow long build values and user-entered text to wrap.
+Use Tahoma, Verdana, then DejaVu Sans for the interface. Set the page heading in bold at `1.25rem`, rising to `1.5rem` at `40rem`. Use bold `0.875rem` for section headings and regular `0.875rem` for body copy. Table headings, shortcut labels, and the theme label use `0.75rem`. Set version and commit values in monospace.
 
 ## Layout
 
-- Center a single workspace with a maximum width of `69rem` including its side gutters. The title bar and page heading span the workspace above the two panes. Build details span the bottom.
-- At `48rem` and up, put the form on the left and the wider catalog on the right using two and three parts of the available width. Below that breakpoint, stack the form above the catalog. Catalog names and descriptions share a row at wider widths and stack on smaller screens.
-- Keep the service name above the description at every width. Both fields begin at the same height, and the description expands for multiline text. Let the primary button fill the available form width below `40rem`. Keep the reset note close to that button.
-- Keep compact gaps on the quarter-rem scale. On narrow screens, cap the pane gutters at `4vw` and the list gutters at `3vw` so content has room to wrap when text is enlarged. Let the title controls, catalog toolbar, and build details wrap as space narrows.
+The centered window has a maximum width of `64rem` until `80rem`, when a `5.5rem` shortcut column joins it inside a `72rem` grid. The form and catalog stack below `48rem`. At that breakpoint, they share a two-to-three split. The build status strip spans the bottom of the window.
+
+Keep Name and Description as two table columns at every width. Allow long service names, descriptions, and build values to wrap. The Add service button fills the form below `40rem`. Title controls, catalog toolbar, and build details wrap as room narrows.
 
 ## Elevation & Depth
 
-Use the ambient shadow on the outer window. Add shallow inset shading to the catalog, fields, and build values. Use a lit edge on the title bar and dividers between the main areas to establish their boundaries. Both themes retain the same depth hierarchy.
+**The Bevel Rule.** Raise window frames, section panes, table headers, and resting buttons. Sink fields, the catalog well, build status, and pressed buttons. Both Retro color modes use one- and two-pixel inset edges with opposing highlights and shadows to make the surface depth clear.
 
 ## Shapes
 
-Round the outer window to `0.75rem` and clip its chrome to that outline. Use smaller corners on fields, the catalog, utility buttons, and build values. Give the main submit button the standard control radius.
+Use square corners on windows, controls, and feedback panels. Keep focus outlines distinct from bevels in each theme. Give the primary action, Refresh, and the theme checkbox label a minimum height of `2.75rem`.
 
 ## Components
 
-### Title bar
-
-Keep the product mark, name, and labeled theme switch together. Keep the theme switch reachable by keyboard and honor reduced-motion preferences for its transitions.
-
-### Add-service task pane
-
-Use sentence case and one primary action, “Add service.” A pending submission keeps the form visible, makes the fields read-only, and labels the action “Adding service…” Inline validation identifies the field that needs attention. Preserve the draft on failure and keep general submission errors inside the form.
-
-A successful submission clears the form and names the service in a polite status region under the submit button for six seconds. Mark the corresponding row “Just added” for ten seconds. Return focus to the name field when the user remains in the form.
-
-### Catalog
-
-Put the service count and Refresh control above the inset list. Link the empty state to the service name field. Offer a retry after a load failure. During a failed refresh, show any last known catalog with a message and the last successful check when available.
-
-### Build status footer
-
-Use a low-profile status surface with outlined label-and-value pairs for Version and Commit. Report unavailable details in text. Offer a retry when build details fail to load and retain last known values if a refresh fails.
-
-| Area             | States                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Service catalog  | Loading, refreshing, empty, populated, recent addition, load failure with retry, and refresh failure with last known results. |
-| Add-service form | Ready, inline validation, submitting, submission failure, and success.                                                        |
-| Build details    | Loading, available, commit unavailable, retrying, and request failure with or without last known values.                      |
+- **Title bar and shortcuts.** Place the terminal mark and product name beside the Theme picker and Dark mode checkbox. On wide screens, desktop shortcuts link to the service name field, catalog heading, and build status.
+- **Add-service pane.** Use inset fields for the required unique name and optional description. Keep inline validation near each field, preserve the draft on failure, and make fields read-only during submission. On success, clear the form and announce the saved name for six seconds. Return focus to the name field when focus is still in the form. Keep the note about hourly and restart resets beside the action.
+- **Catalog.** Place the count and Refresh control above the inset table. Use a green tint and “Just added” on the new row for ten seconds. The empty state links to the name field. Offer a retry after a load failure and show the last known catalog with its last successful check after a failed refresh when available.
+- **Build status.** Use inset label-and-value cells for Version and Commit. Report missing details in text, offer a retry on request failure, and show last known values after a failed refresh.
 
 ## Do's and Don'ts
 
-- Do keep the add-service flow operable by keyboard, with a visible focus indicator and a skip link to the workspace.
-- Do compose shadcn/ui primitives in feature views. Use variant props for reusable options such as touch sizing and keep layout in the owning feature. [Theme tokens and global styles](src/shared/styles.css)
+- Do keep the add-service flow keyboard operable with visible focus, field-level errors, and a skip link.
+- Do reuse the desktop variants for buttons and fields, and keep layout in the owning feature. [Theme tokens and global styles](src/shared/styles.css)
+
+## Theme implementation
+
+Edit [theme.css](src/shared/theme.css) for colors, type, surface treatments, and control states in both color modes. The catalog uses `theme-*` utilities for visual roles such as the title bar, raised panes, and inset data surfaces. The shadcn button and field variants use those same utilities. Keep responsive layout and spacing in the owning component.
+
+### Modern
+
+Use [modern-theme.css](src/shared/modern-theme.css) for the Modern appearance. Its warm neutral canvas, flat bordered surfaces, rounded fields, and forest green primary action use the same layout and visual roles as Retro. Dark mode changes the palette independently of the selected appearance. Keep focus, validation, recent-entry feedback, and the build status readable in both palettes.
