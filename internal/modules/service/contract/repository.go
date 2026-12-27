@@ -9,5 +9,4 @@ import (
 type Repository interface {
 	Create(context.Context, domain.Service) error
 	List(context.Context) ([]domain.Service, error)
-	Clear(context.Context) error
 }

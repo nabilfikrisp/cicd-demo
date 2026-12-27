@@ -1,7 +1,9 @@
 package httpserver
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -23,7 +25,9 @@ import (
 func TestAPI(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	dist := t.TempDir()
-	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())), func(c *gin.Context) { c.Next() }, "v1", "abc", dist)
+	var databaseErr error
+	checkReadiness := func(context.Context) error { return databaseErr }
+	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())), func(c *gin.Context) { c.Next() }, checkReadiness, "v1", "abc", dist)
 	requestNumber := 0
 	requestFrom := func(method, path, body, remote string, want int) *httptest.ResponseRecorder {
 		t.Helper()
@@ -40,9 +44,16 @@ func TestAPI(t *testing.T) {
 		requestNumber++
 		return requestFrom(method, path, body, fmt.Sprintf("192.0.2.%d:2345", requestNumber), want)
 	}
-	request(http.MethodGet, "/health", "", http.StatusOK)
-	request(http.MethodGet, "/version", "", http.StatusOK)
+	readiness := request(http.MethodGet, "/api/ready", "", http.StatusOK)
+	if readiness.Header().Get("Cache-Control") != "no-store" || readiness.Body.String() != `{"commit":"abc","status":"ready"}` {
+		t.Fatalf("ready: %s, %v", readiness.Body.String(), readiness.Header())
+	}
+	databaseErr = errors.New("database unavailable")
+	request(http.MethodGet, "/api/ready", "", http.StatusServiceUnavailable)
 	request(http.MethodGet, "/api/health", "", http.StatusOK)
+	for _, path := range []string{"/health", "/ready", "/version"} {
+		request(http.MethodGet, path, "", http.StatusNotFound)
+	}
 	request(http.MethodGet, "/", "", http.StatusNotFound)
 	version := request(http.MethodGet, "/api/version", "", http.StatusOK)
 	if !strings.Contains(version.Body.String(), `"commit":"abc"`) {
@@ -82,7 +93,7 @@ func TestFrontend(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())), func(c *gin.Context) { c.Next() }, "v1", "abc", dist)
+	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())), func(c *gin.Context) { c.Next() }, func(context.Context) error { return nil }, "v1", "abc", dist)
 	for _, tc := range []struct {
 		method, path, wantBody string
 		wantStatus             int
@@ -140,6 +151,7 @@ func TestAPIQuotaSharesRequestsAndExemptsHealthVersionAndStatic(t *testing.T) {
 	r := NewRouter(
 		handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())),
 		limiter.Middleware(ratelimit.NewClientIP(nil).Key),
+		func(context.Context) error { return nil },
 		"v1", "abc", dist,
 	)
 	request := func(method, path, body string, want int) *httptest.ResponseRecorder {
@@ -165,7 +177,7 @@ func TestAPIQuotaSharesRequestsAndExemptsHealthVersionAndStatic(t *testing.T) {
 	if err != nil || retryAfter < 1 || retryAfter > 60 {
 		t.Fatalf("Retry-After = %q, want between 1 and 60", limited.Header().Get("Retry-After"))
 	}
-	for _, path := range []string{"/api/health", "/api/version", "/health", "/version"} {
+	for _, path := range []string{"/api/health", "/api/ready", "/api/version"} {
 		request(http.MethodGet, path, "", http.StatusOK)
 	}
 	for path, body := range map[string]string{"/": "home", "/app.js": "script", "/app.css": "style"} {

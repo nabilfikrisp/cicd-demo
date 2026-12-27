@@ -13,7 +13,13 @@ import (
 
 func TestCreateValidation(t *testing.T) {
 	u := NewServiceUsecase(memory.NewServiceRepository())
-	for _, tc := range []struct{ name, description string }{{" ", ""}, {strings.Repeat("a", 201), ""}, {"valid", strings.Repeat("a", 1001)}} {
+	for _, tc := range []struct{ name, description string }{
+		{" ", ""},
+		{strings.Repeat("a", 201), ""},
+		{"valid", strings.Repeat("a", 1001)},
+		{"invalid\x00name", ""},
+		{"valid", "invalid\x00description"},
+	} {
 		if _, err := u.Create(context.Background(), tc.name, tc.description); !errors.Is(err, domain.ErrInvalidService) {
 			t.Errorf("expected validation error: %v", err)
 		}
