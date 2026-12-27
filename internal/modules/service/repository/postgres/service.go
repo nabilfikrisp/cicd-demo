@@ -20,12 +20,13 @@ func NewServiceRepository(db *sql.DB) *ServiceRepository {
 }
 
 func (r *ServiceRepository) CheckReadiness(ctx context.Context) error {
-	// Check the table and both API permissions without reading or writing any rows.
+	// Verify the required schema and permissions without reading or writing rows.
 	var ready bool
 	err := r.db.QueryRowContext(ctx, `SELECT
 		has_schema_privilege('catalog', 'USAGE') AND
 		has_table_privilege('catalog.services', 'SELECT') AND
-		has_table_privilege('catalog.services', 'INSERT')`).Scan(&ready)
+		has_table_privilege('catalog.services', 'INSERT') AND
+		has_column_privilege('catalog.services', 'is_featured', 'SELECT')`).Scan(&ready)
 	if err != nil {
 		return err
 	}
@@ -35,22 +36,22 @@ func (r *ServiceRepository) CheckReadiness(ctx context.Context) error {
 	return nil
 }
 
-func (r *ServiceRepository) Create(ctx context.Context, service domain.Service) error {
-	_, err := r.db.ExecContext(ctx,
-		`INSERT INTO catalog.services (id, name, description) VALUES ($1, $2, $3)`,
+func (r *ServiceRepository) Create(ctx context.Context, service domain.Service) (domain.Service, error) {
+	err := r.db.QueryRowContext(ctx,
+		`INSERT INTO catalog.services (id, name, description) VALUES ($1, $2, $3) RETURNING is_featured`,
 		service.ID, service.Name, service.Description,
-	)
+	).Scan(&service.IsFeatured)
 	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == "23505" && pgErr.ConstraintName == "services_name_key" {
-		return domain.ErrServiceAlreadyExists
+		return domain.Service{}, domain.ErrServiceAlreadyExists
 	}
 	if err != nil {
-		return fmt.Errorf("insert service: %w", err)
+		return domain.Service{}, fmt.Errorf("insert service: %w", err)
 	}
-	return nil
+	return service, nil
 }
 
 func (r *ServiceRepository) List(ctx context.Context) ([]domain.Service, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT id::text, name, description FROM catalog.services ORDER BY name`)
+	rows, err := r.db.QueryContext(ctx, `SELECT id::text, name, description, is_featured FROM catalog.services ORDER BY name`)
 	if err != nil {
 		return nil, fmt.Errorf("query services: %w", err)
 	}
@@ -58,7 +59,7 @@ func (r *ServiceRepository) List(ctx context.Context) ([]domain.Service, error) 
 	services := make([]domain.Service, 0)
 	for rows.Next() {
 		var service domain.Service
-		if err := rows.Scan(&service.ID, &service.Name, &service.Description); err != nil {
+		if err := rows.Scan(&service.ID, &service.Name, &service.Description, &service.IsFeatured); err != nil {
 			return nil, fmt.Errorf("scan service: %w", err)
 		}
 		services = append(services, service)

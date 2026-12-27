@@ -18,7 +18,7 @@ func TestCreateConcurrentDuplicateAndList(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			err := r.Create(context.Background(), domain.Service{Name: "billing"})
+			_, err := r.Create(context.Background(), domain.Service{Name: "billing"})
 			if err == nil {
 				successes.Add(1)
 			} else if !errors.Is(err, domain.ErrServiceAlreadyExists) {
@@ -30,7 +30,7 @@ func TestCreateConcurrentDuplicateAndList(t *testing.T) {
 	if successes.Load() != 1 {
 		t.Fatalf("successful creates = %d", successes.Load())
 	}
-	if err := r.Create(context.Background(), domain.Service{Name: "accounts"}); err != nil {
+	if _, err := r.Create(context.Background(), domain.Service{Name: "accounts"}); err != nil {
 		t.Fatal(err)
 	}
 	services, err := r.List(context.Background())

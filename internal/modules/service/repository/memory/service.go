@@ -17,20 +17,20 @@ func NewServiceRepository() *ServiceRepository {
 	return &ServiceRepository{services: make(map[string]domain.Service)}
 }
 
-func (r *ServiceRepository) Create(ctx context.Context, service domain.Service) error {
+func (r *ServiceRepository) Create(ctx context.Context, service domain.Service) (domain.Service, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return domain.Service{}, err
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if err := ctx.Err(); err != nil {
-		return err
+		return domain.Service{}, err
 	}
 	if _, exists := r.services[service.Name]; exists {
-		return domain.ErrServiceAlreadyExists
+		return domain.Service{}, domain.ErrServiceAlreadyExists
 	}
 	r.services[service.Name] = service
-	return nil
+	return service, nil
 }
 
 func (r *ServiceRepository) List(ctx context.Context) ([]domain.Service, error) {

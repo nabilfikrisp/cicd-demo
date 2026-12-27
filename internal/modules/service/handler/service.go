@@ -25,10 +25,16 @@ type serviceResponse struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
+	IsFeatured  bool   `json:"is_featured"`
 }
 
 func toServiceResponse(service domain.Service) serviceResponse {
-	return serviceResponse{ID: service.ID, Name: service.Name, Description: service.Description}
+	return serviceResponse{
+		ID:          service.ID,
+		Name:        service.Name,
+		Description: service.Description,
+		IsFeatured:  service.IsFeatured,
+	}
 }
 
 func (h *ServiceHandler) List(c *gin.Context) {

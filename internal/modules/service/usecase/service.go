@@ -34,10 +34,7 @@ func (u *ServiceUsecase) Create(ctx context.Context, name, description string) (
 		return domain.Service{}, fmt.Errorf("generate service ID: %w", err)
 	}
 	service := domain.Service{ID: id.String(), Name: name, Description: description}
-	if err := u.repository.Create(ctx, service); err != nil {
-		return domain.Service{}, err
-	}
-	return service, nil
+	return u.repository.Create(ctx, service)
 }
 
 func (u *ServiceUsecase) List(ctx context.Context) ([]domain.Service, error) {
