@@ -8,6 +8,7 @@ const serviceDetailsSchema = z.object({
 export const serviceSchema = z.looseObject({
   ...serviceDetailsSchema.shape,
   id: z.string(),
+  is_featured: z.boolean().default(false),
 });
 export const serviceListSchema = z.array(serviceSchema);
 

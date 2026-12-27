@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, RefreshCw, Server } from "lucide-react";
+import { FolderOpen, RefreshCw, Server, Star } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -184,6 +184,15 @@ function ServiceRow({
           />
           <div className="min-w-0">
             <span dir="auto">{service.name}</span>
+            {service.is_featured && (
+              <p className="flex items-center gap-1 text-xs font-medium text-utility-ink">
+                <Star
+                  className="size-3 shrink-0 fill-current"
+                  aria-hidden="true"
+                />
+                Featured
+              </p>
+            )}
             {wasJustAdded && (
               <p className="text-xs font-medium text-success">Just added</p>
             )}

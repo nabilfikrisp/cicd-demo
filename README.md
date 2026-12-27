@@ -86,6 +86,12 @@ curl http://localhost:3003/api/version
 
 Names are required, unique among catalog records, case-sensitive, and limited to 200 characters. Descriptions are optional and limited to 1,000 characters. Catalog entries survive Go restarts.
 
+Both service endpoints return a read-only `is_featured` boolean. Migration 2 defaults it to `false` for existing and new services. The catalog displays a star and “Featured” below the name when the flag is true. To try it locally, create `billing-api` as above, run the command below and refresh the catalog.
+
+```bash
+docker compose exec db psql -U catalog -d catalog -c "UPDATE catalog.services SET is_featured = true WHERE name = 'billing-api';"
+```
+
 Each visitor IP can make 60 catalog API requests per fixed one-minute window. `/api/health`, `/api/ready`, `/api/version`, and static assets are exempt. GET and POST requests share the same API budget. Every admitted request consumes one slot, including invalid or failed writes. Excess requests receive HTTP 429 with a JSON `error` and a `Retry-After` header in whole seconds, rounded up. Limiter keys are swept independently every minute.
 
 ### Database migrations

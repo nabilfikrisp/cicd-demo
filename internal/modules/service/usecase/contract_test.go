@@ -10,7 +10,9 @@ import (
 
 type failingRepository struct{ err error }
 
-func (r failingRepository) Create(context.Context, domain.Service) error   { return r.err }
+func (r failingRepository) Create(context.Context, domain.Service) (domain.Service, error) {
+	return domain.Service{}, r.err
+}
 func (r failingRepository) List(context.Context) ([]domain.Service, error) { return nil, r.err }
 
 func TestRepositoryErrorsPropagate(t *testing.T) {

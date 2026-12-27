@@ -27,7 +27,8 @@ func TestAPI(t *testing.T) {
 	dist := t.TempDir()
 	var databaseErr error
 	checkReadiness := func(context.Context) error { return databaseErr }
-	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(memory.NewServiceRepository())), func(c *gin.Context) { c.Next() }, checkReadiness, "v1", "abc", dist)
+	repo := memory.NewServiceRepository()
+	r := NewRouter(handler.NewServiceHandler(usecase.NewServiceUsecase(repo)), func(c *gin.Context) { c.Next() }, checkReadiness, "v1", "abc", dist)
 	requestNumber := 0
 	requestFrom := func(method, path, body, remote string, want int) *httptest.ResponseRecorder {
 		t.Helper()
@@ -61,14 +62,25 @@ func TestAPI(t *testing.T) {
 	}
 	request(http.MethodGet, "/services", "", http.StatusNotFound)
 	request(http.MethodPost, "/services", `{"name":"legacy"}`, http.StatusNotFound)
-	request(http.MethodPost, "/api/services", `{"name":"billing","description":"invoices"}`, http.StatusCreated)
+	created := request(http.MethodPost, "/api/services", `{"name":"billing","description":"invoices","is_featured":true}`, http.StatusCreated)
+	if !strings.Contains(created.Body.String(), `"is_featured":false`) {
+		t.Fatalf("clients must not set featured status: %s", created.Body.String())
+	}
 	request(http.MethodPost, "/api/services", `{"name":"billing"}`, http.StatusConflict)
 	request(http.MethodPost, "/api/services", `{"name":" "}`, http.StatusBadRequest)
 	request(http.MethodPost, "/api/services", `{`, http.StatusBadRequest)
 	request(http.MethodPost, "/api/services", `{"name":"`+strings.Repeat("a", 16*1024)+`"}`, http.StatusRequestEntityTooLarge)
+	if _, err := repo.Create(t.Context(), domain.Service{Name: "search", IsFeatured: true}); err != nil {
+		t.Fatal(err)
+	}
 	w := request(http.MethodGet, "/api/services", "", http.StatusOK)
-	var services []domain.Service
-	if err := json.Unmarshal(w.Body.Bytes(), &services); err != nil || len(services) != 1 || services[0].Name != "billing" {
+	var services []struct {
+		Name       string `json:"name"`
+		IsFeatured *bool  `json:"is_featured"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &services); err != nil || len(services) != 2 ||
+		services[0].Name != "billing" || services[0].IsFeatured == nil || *services[0].IsFeatured ||
+		services[1].Name != "search" || services[1].IsFeatured == nil || !*services[1].IsFeatured {
 		t.Fatalf("list: %s, %v", w.Body.String(), err)
 	}
 }
