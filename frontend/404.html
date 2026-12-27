@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#087b79" />
+    <title>Page not found · CI/CD Demo</title>
+    <link rel="icon" href="/console.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/shared/styles.css" />
+    <script type="module" src="/src/app/not-found.ts"></script>
+  </head>
+  <body>
+    <div class="grid min-h-dvh place-items-center px-3 py-6 sm:px-5">
+      <div class="theme-window w-full max-w-lg p-1">
+        <header
+          class="theme-title-bar flex min-h-11 flex-wrap items-center justify-between gap-x-3 px-2.5"
+        >
+          <div class="flex min-w-0 items-center gap-2 font-bold">
+            <img src="/console.svg" width="18" height="18" alt="" />
+            <span translate="no">CI/CD Demo</span>
+          </div>
+          <span class="font-mono text-xs" translate="no">HTTP 404</span>
+        </header>
+        <main class="px-pane-gutter pt-5 pb-4" aria-labelledby="page-title">
+          <div class="theme-data-surface px-4 py-5 sm:px-5">
+            <h1 id="page-title" class="theme-page-heading text-balance">
+              Page not found
+            </h1>
+            <p class="theme-note mt-2">
+              The address may be outdated or mistyped.
+            </p>
+          </div>
+          <div class="mt-4 flex sm:justify-end">
+            <a
+              class="theme-action theme-primary-action inline-flex min-h-11 w-full items-center justify-center px-4 text-center font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:w-auto"
+              data-size="touch"
+              href="/"
+            >
+              Return to the service catalog
+            </a>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

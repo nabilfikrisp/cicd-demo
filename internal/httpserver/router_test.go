@@ -73,6 +73,7 @@ func TestFrontend(t *testing.T) {
 	}
 	for name, body := range map[string]string{
 		"index.html":    "<h1>Service catalog</h1>",
+		"404.html":      "<h1>Page not found</h1>",
 		"assets/app.js": "export {};",
 		"api/services":  "API paths take priority",
 		"api/missing":   "API misses never serve files",
@@ -102,6 +103,27 @@ func TestFrontend(t *testing.T) {
 		r.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, nil))
 		if w.Code != tc.wantStatus || w.Body.String() != tc.wantBody {
 			t.Errorf("%s %s: got %d %q, want %d %q", tc.method, tc.path, w.Code, w.Body.String(), tc.wantStatus, tc.wantBody)
+		}
+	}
+	for _, tc := range []struct {
+		method, path, accept, wantType, wantBody string
+	}{
+		{http.MethodGet, "/missing/page", "text/html,application/xhtml+xml,*/*;q=0.8", "text/html; charset=utf-8", "<h1>Page not found</h1>"},
+		{http.MethodGet, "/missing/page/", "text/html", "text/html; charset=utf-8", "<h1>Page not found</h1>"},
+		{http.MethodGet, "/404.html", "text/html", "text/html; charset=utf-8", "<h1>Page not found</h1>"},
+		{http.MethodHead, "/missing/page", "text/html", "text/html; charset=utf-8", ""},
+		{http.MethodGet, "/api/missing", "text/html", "application/json; charset=utf-8", `{"error":"not found"}`},
+		{http.MethodGet, "/missing/page", "text/html;q=0,application/json", "application/json; charset=utf-8", `{"error":"not found"}`},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		req.Header.Set("Accept", tc.accept)
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		if w.Code != http.StatusNotFound || w.Header().Get("Content-Type") != tc.wantType || w.Body.String() != tc.wantBody {
+			t.Errorf("%s %s: got %d %s %q", tc.method, tc.path, w.Code, w.Header().Get("Content-Type"), w.Body.String())
+		}
+		if tc.wantType == "text/html; charset=utf-8" && w.Header().Get("Cache-Control") != "no-store" {
+			t.Errorf("%s %s: missing no-store cache control", tc.method, tc.path)
 		}
 	}
 }

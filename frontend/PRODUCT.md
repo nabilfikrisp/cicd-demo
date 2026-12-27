@@ -13,7 +13,7 @@ CI/CD Demo is a small service catalog for people learning CI/CD and deployments.
 ## Capabilities and constraints
 
 - Adding a service requires a unique name. The description is optional.
-- The catalog stores entries in memory. It clears them hourly and on application restart.
+- The catalog stores entries in PostgreSQL and keeps them across application restarts.
 - Go serves the UI and API on the same origin. For local development, Vite proxies API requests to Go.
 
 ## Accessibility
