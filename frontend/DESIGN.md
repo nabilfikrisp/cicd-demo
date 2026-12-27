@@ -190,7 +190,7 @@ Use square corners on windows, controls, and feedback panels. Keep focus outline
 ## Components
 
 - **Title bar and shortcuts.** Place the terminal mark and product name beside the Theme picker and Dark mode checkbox. On wide screens, desktop shortcuts link to the service name field, catalog heading, and build status.
-- **Add-service pane.** Use inset fields for the required unique name and optional description. Keep inline validation near each field, preserve the draft on failure, and make fields read-only during submission. On success, clear the form and announce the saved name for six seconds. Return focus to the name field when focus is still in the form. Keep the note about hourly and restart resets beside the action.
+- **Add-service pane.** Use inset fields for the required unique name and optional description. Keep inline validation near each field, preserve the draft on failure, and make fields read-only during submission. On success, clear the form and announce the saved name for six seconds. Return focus to the name field when focus is still in the form. Keep the note about persistence beside the action.
 - **Catalog.** Place the count and Refresh control above the inset table. Use a green tint and “Just added” on the new row for ten seconds. The empty state links to the name field. Offer a retry after a load failure and show the last known catalog with its last successful check after a failed refresh when available.
 - **Build status.** Use inset label-and-value cells for Version and Commit. Report missing details in text, offer a retry on request failure, and show last known values after a failed refresh.
 

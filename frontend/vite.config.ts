@@ -6,6 +6,11 @@ const apiTarget = "http://localhost:3003";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      input: ["index.html", "404.html"],
+    },
+  },
   resolve: {
     alias: {
       "@": new URL("./src", import.meta.url).pathname,

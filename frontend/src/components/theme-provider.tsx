@@ -1,11 +1,14 @@
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
-
-const COLOR_MODE_KEY = "cicd-demo-theme";
-const APPEARANCE_KEY = "cicd-demo-appearance";
-
-type ColorMode = "dark" | "light";
-type Appearance = "retro" | "modern";
+import {
+  APPEARANCE_KEY,
+  COLOR_MODE_KEY,
+  applyTheme,
+  readAppearance,
+  readColorMode,
+  type Appearance,
+  type ColorMode,
+} from "@/shared/theme-preferences";
 
 interface ThemeState {
   theme: ColorMode;
@@ -16,14 +19,6 @@ interface ThemeState {
 
 const ThemeContext = createContext<ThemeState | null>(null);
 
-function readPreference(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 function savePreference(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
@@ -33,25 +28,11 @@ function savePreference(key: string, value: string) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, updateTheme] = useState<ColorMode>(() =>
-    readPreference(COLOR_MODE_KEY) === "dark" ? "dark" : "light",
-  );
-  const [appearance, updateAppearance] = useState<Appearance>(() =>
-    readPreference(APPEARANCE_KEY) === "modern" ? "modern" : "retro",
-  );
+  const [theme, updateTheme] = useState(readColorMode);
+  const [appearance, updateAppearance] = useState(readAppearance);
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.appearance = appearance;
-    root.classList.toggle("dark", theme === "dark");
-
-    const themeColor = document.querySelector<HTMLMetaElement>(
-      'meta[name="theme-color"]',
-    );
-    const background = getComputedStyle(root)
-      .getPropertyValue("--background")
-      .trim();
-    if (themeColor && background) themeColor.content = background;
+    applyTheme(appearance, theme);
   }, [appearance, theme]);
 
   function setTheme(value: ColorMode) {

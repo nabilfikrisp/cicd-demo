@@ -20,6 +20,9 @@ func NewServiceUsecase(repository contract.Repository) *ServiceUsecase {
 func (u *ServiceUsecase) Create(ctx context.Context, name, description string) (domain.Service, error) {
 	name = strings.TrimSpace(name)
 	description = strings.TrimSpace(description)
+	if strings.IndexByte(name, 0) >= 0 || strings.IndexByte(description, 0) >= 0 {
+		return domain.Service{}, fmt.Errorf("%w: name and description cannot contain null characters", domain.ErrInvalidService)
+	}
 	if name == "" || !utf8.ValidString(name) || utf8.RuneCountInString(name) > 200 {
 		return domain.Service{}, fmt.Errorf("%w: name must contain 1 to 200 characters", domain.ErrInvalidService)
 	}
