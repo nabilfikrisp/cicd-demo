@@ -7,13 +7,14 @@ My first question when I open a run now is which event started it. A pull reques
 ```mermaid
 flowchart TD
     PR["PR into main"] --> Paths["Detect changed paths"] --> Lint["Lint affected components"]
-    PR --> PRSecrets["Scan Git history for secrets"]
+    PR --> PRScans["Scan secrets, Go code and npm packages"]
     Push["Push to main"] --> FE["Format check, lint and build frontend"]
     Push --> BE["Lint Go"] --> Tests["Go race tests"]
-    Push --> Secrets["Scan Git history for secrets"]
-    FE --> Publish["Build and publish release image"]
-    Secrets --> Publish
-    Tests --> Publish
+    Push --> Scans["Scan secrets, Go code and npm packages"]
+    FE --> Build["Build release image"]
+    Scans --> Build
+    Tests --> Build
+    Build --> Trivy["Scan image with Trivy"] --> Publish["Publish image"]
     Publish --> Hook["Notify Arcane over Tailscale"]
 ```
 
@@ -23,15 +24,17 @@ On a PR, `frontend/` changes run [frontend checks](../.github/workflows/lint-fro
 
 Every PR also runs [Gitleaks](../.github/workflows/scan-secrets.yml) over the full Git history, whatever changed. A secret deleted in a later commit still fails the check, and the log redacts its value. By then the commit is already on GitHub, so I'd revoke the credential first and clean up the history afterwards.
 
-The `lint` job summarizes change detection and lint results. The `test` summary runs on pushes, and `security` reports the secret scan on both events. I configured the main ruleset to require a PR and the `lint` and `test` checks, with no required approvals or bypass actors, and blocked force pushes and deletion. I restricted PR creation to collaborators. Those are repository settings, so a fork needs its own rules.
+Two more scans run on every PR. [govulncheck](../.github/workflows/scan-backend.yml) fails when the Go code can reach a known vulnerability. [npm audit](../.github/workflows/scan-frontend.yml) fails on high and critical findings. New advisories come out all the time, so either can turn red on a PR that didn't touch a dependency.
+
+The `lint` job summarizes change detection and lint results. The `test` summary runs on pushes, and `security` summarizes the three scans on both events. I configured the main ruleset to require a PR and the `lint` and `test` checks, with no required approvals or bypass actors, and blocked force pushes and deletion. I restricted PR creation to collaborators. Those are repository settings, so a fork needs its own rules.
 
 ## After merging
 
-Every push to `main` runs both linters, the frontend build, the secret scan and [Go race tests](../.github/workflows/test-backend.yml). That includes a docs-only merge. The checks use read-only repository access. The tests use an in-memory repository, so I still test SQL locally.
+Every push to `main` runs both linters, the frontend build, the three security scans and [Go race tests](../.github/workflows/test-backend.yml). That includes a docs-only merge. The checks use read-only repository access. The tests use an in-memory repository, so I still test SQL locally.
 
 Once those pass, the publish job does three things.
 
-1. Build the [release image](../Dockerfile) with the full commit SHA embedded. Push `ghcr.io/nabilfikrisp/cicd-demo:<full-sha>` with `GITHUB_TOKEN`.
+1. Build the [release image](../Dockerfile) with the full commit SHA embedded and scan it with Trivy. A high or critical vulnerability with a fix available stops the job here, before anything reaches GHCR. Otherwise push `ghcr.io/nabilfikrisp/cicd-demo:<full-sha>` with `GITHUB_TOKEN`.
 2. Check that the SHA still matches the head of `main` before pushing `:main`. An outdated run stops here even if its SHA tag already exists.
 3. Join Tailscale with OIDC, ping the gateway and POST to the private project webhook. The job expects HTTP `202`.
 

@@ -30,8 +30,8 @@ Restarting the app used to wipe the whole catalog. I still find it a pretty usef
 
 ```mermaid
 flowchart LR
-    Push["Push to main"] --> Checks["Lint, build, test and scan for secrets"]
-    Checks --> Publish["Publish image to GHCR"]
+    Push["Push to main"] --> Checks["Lint, build, test and scan"]
+    Checks --> Publish["Scan and publish image to GHCR"]
     Publish --> Notify["Ask Arcane to deploy"]
     Notify --> Migrate["VPS runs migrations"]
     Migrate -->|Success| API["Start the API"]
