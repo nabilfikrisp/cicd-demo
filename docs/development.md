@@ -20,7 +20,7 @@ The [Compose file](../compose.yml) binds both ports to loopback. If either is ta
 
 ## Run Go on the host
 
-I use this when I want to put a breakpoint in a handler. Start from the repo root with Go 1.27.3 or later, Make and Docker Compose. Stop the Compose app first if it's already using port 3003.
+I use this when I want to put a breakpoint in a handler. Start from the repo root with Go 1.27.5 or later, Make and Docker Compose. Stop the Compose app first if it's already using port 3003.
 
 ```bash
 docker compose up -d --wait db
