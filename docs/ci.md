@@ -7,9 +7,12 @@ My first question when I open a run now is which event started it. A pull reques
 ```mermaid
 flowchart TD
     PR["PR into main"] --> Paths["Detect changed paths"] --> Lint["Lint affected components"]
+    PR --> PRSecrets["Scan Git history for secrets"]
     Push["Push to main"] --> FE["Format check, lint and build frontend"]
     Push --> BE["Lint Go"] --> Tests["Go race tests"]
+    Push --> Secrets["Scan Git history for secrets"]
     FE --> Publish["Build and publish release image"]
+    Secrets --> Publish
     Tests --> Publish
     Publish --> Hook["Notify Arcane over Tailscale"]
 ```
@@ -18,11 +21,13 @@ flowchart TD
 
 On a PR, `frontend/` changes run [frontend checks](../.github/workflows/lint-frontend.yml). Changes in `cmd/`, `internal/`, the Go modules, Makefile or lint config run [backend lint](../.github/workflows/lint-backend.yml). Workflow, Dockerfile, `.dockerignore` and Compose changes run both. A docs-only PR can skip both linters.
 
-The `lint` job summarizes change detection and lint results. The `test` summary runs on pushes. I configured the main ruleset to require a PR and the `lint` and `test` checks, with no required approvals or bypass actors, and blocked force pushes and deletion. I restricted PR creation to collaborators. Those are repository settings, so a fork needs its own rules.
+Every PR also runs [Gitleaks](../.github/workflows/scan-secrets.yml) over the full Git history, whatever changed. A secret deleted in a later commit still fails the check, and the log redacts its value. By then the commit is already on GitHub, so I'd revoke the credential first and clean up the history afterwards.
+
+The `lint` job summarizes change detection and lint results. The `test` summary runs on pushes, and `security` reports the secret scan on both events. I configured the main ruleset to require a PR and the `lint` and `test` checks, with no required approvals or bypass actors, and blocked force pushes and deletion. I restricted PR creation to collaborators. Those are repository settings, so a fork needs its own rules.
 
 ## After merging
 
-Every push to `main` runs both linters, the frontend build and [Go race tests](../.github/workflows/test-backend.yml). That includes a docs-only merge. The checks use read-only repository access. The tests use an in-memory repository, so I still test SQL locally.
+Every push to `main` runs both linters, the frontend build, the secret scan and [Go race tests](../.github/workflows/test-backend.yml). That includes a docs-only merge. The checks use read-only repository access. The tests use an in-memory repository, so I still test SQL locally.
 
 Once those pass, the publish job does three things.
 
