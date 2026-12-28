@@ -1,4 +1,4 @@
-.PHONY: fmt lint test run build image
+.PHONY: fmt lint test run build image scan-secrets scan-go scan-npm scan-image
 
 IMAGE ?= cicd-demo
 COMMIT ?= unknown
@@ -20,3 +20,15 @@ build:
 
 image:
 	docker build --build-arg VERSION="$(VERSION)" --build-arg COMMIT="$(COMMIT)" -t "$(IMAGE)" .
+
+scan-secrets:
+	gitleaks git --redact --no-banner --verbose .
+
+scan-go:
+	go tool govulncheck ./cmd/... ./internal/...
+
+scan-npm:
+	npm --prefix frontend audit
+
+scan-image: image
+	trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$(IMAGE)"
