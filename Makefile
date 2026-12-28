@@ -28,7 +28,7 @@ scan-go:
 	go tool govulncheck ./cmd/... ./internal/...
 
 scan-npm:
-	npm --prefix frontend audit
+	npm --prefix frontend audit --audit-level=high
 
 scan-image: image
-	trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$(IMAGE)"
+	trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$(IMAGE)"

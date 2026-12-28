@@ -50,8 +50,8 @@ Open the URL Vite prints. Requests under `/api` go to the Go server.
 | Repo root   | `make test`            | Go tests with the race detector and an in-memory repository |
 | Repo root   | `make scan-secrets`    | Secrets in the full Git history with Gitleaks               |
 | Repo root   | `make scan-go`         | Known vulnerabilities in Go code the app calls              |
-| Repo root   | `make scan-npm`        | Known vulnerabilities in npm packages                       |
-| Repo root   | `make scan-image`      | Build the image and scan it with Trivy (high and critical)  |
+| Repo root   | `make scan-npm`        | npm packages, fails on high and critical vulnerabilities    |
+| Repo root   | `make scan-image`      | Build the image, fails on fixable high and critical issues  |
 | `frontend/` | `npm run format:check` | Prettier                                                    |
 | `frontend/` | `npm run lint`         | ESLint                                                      |
 | `frontend/` | `npm run build`        | TypeScript and the Vite production build                    |

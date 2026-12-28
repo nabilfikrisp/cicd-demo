@@ -69,6 +69,14 @@ jobs:
     name: scan secrets
     uses: ./.github/workflows/scan-secrets.yml
 
+  scan-backend:
+    name: scan backend
+    uses: ./.github/workflows/scan-backend.yml
+
+  scan-frontend:
+    name: scan frontend
+    uses: ./.github/workflows/scan-frontend.yml
+
   lint:
     name: lint
     needs: [changes, lint-frontend, lint-backend]
@@ -97,24 +105,28 @@ jobs:
 
   security:
     name: security
-    needs: scan-secrets
+    needs: [scan-secrets, scan-backend, scan-frontend]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check security results
-        if: always() && needs.scan-secrets.result != 'success'
         env:
-          SECRET_SCAN_RESULT: ${{ needs.scan-secrets.result }}
+          SECRETS: ${{ needs.scan-secrets.result }}
+          BACKEND: ${{ needs.scan-backend.result }}
+          FRONTEND: ${{ needs.scan-frontend.result }}
         run: |
-          echo "::error::Secret scan job result: $SECRET_SCAN_RESULT"
-          exit 1
+          echo "secrets: $SECRETS, backend: $BACKEND, frontend: $FRONTEND"
+          if [ "$SECRETS $BACKEND $FRONTEND" != 'success success success' ]; then
+            echo '::error::A security scan failed or did not finish.'
+            exit 1
+          fi
 
   publish:
-    needs: [lint-frontend, lint-backend, test-backend, scan-secrets]
+    needs: [lint-frontend, lint-backend, test-backend, security]
     if: >-
       ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
           needs.lint-frontend.result == 'success' && needs.lint-backend.result == 'success' &&
-          needs.test-backend.result == 'success' && needs.scan-secrets.result == 'success' }}
+          needs.test-backend.result == 'success' && needs.security.result == 'success' }}
     uses: ./.github/workflows/publish.yml
     permissions:
       contents: read
