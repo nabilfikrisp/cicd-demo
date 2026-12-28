@@ -43,3 +43,23 @@ func TestCreateConcurrentDuplicateAndList(t *testing.T) {
 		t.Fatalf("canceled list: %v", err)
 	}
 }
+
+func TestClearRemovesAllServicesAndAllowsNameReuse(t *testing.T) {
+	ctx := context.Background()
+	r := NewServiceRepository()
+	for _, name := range []string{"billing", "accounts"} {
+		if _, err := r.Create(ctx, domain.Service{Name: name}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.Clear(ctx); err != nil {
+		t.Fatal(err)
+	}
+	services, err := r.List(ctx)
+	if err != nil || len(services) != 0 {
+		t.Fatalf("list after clear: %v, %v", services, err)
+	}
+	if _, err := r.Create(ctx, domain.Service{Name: "billing"}); err != nil {
+		t.Fatalf("reuse name after clear: %v", err)
+	}
+}

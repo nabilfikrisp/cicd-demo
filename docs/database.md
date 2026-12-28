@@ -6,6 +6,8 @@ The first catalog kept everything in memory. An app restart gave me a clean slat
 
 Now the data lives in PostgreSQL. Locally that's a Compose volume. On the VPS I use Supabase. The same [Goose migrations](../internal/database/migrations) run in both places.
 
+The live catalog is open to everyone, so I didn't want test entries piling up forever. The API deletes **every row** in `catalog.services` once an hour, counting from when the process started. That includes featured services. Restarting the app keeps the rows and starts the hour again. If a delete fails, the API logs it and tries again an hour later. Don't point `DATABASE_URL` at data you want to keep.
+
 ## Who gets which login?
 
 ```mermaid
@@ -13,14 +15,14 @@ flowchart LR
     Admin["Operator · postgres"] -->|Bootstrap once| Schema["catalog schema and roles"]
     Job["/migrate · catalog_migrator"] -->|Create and alter| Data["catalog.services"]
     Job -->|Track versions| History["catalog.goose_db_version"]
-    API["/server · catalog_app"] -->|SELECT and INSERT| Data
+    API["/server · catalog_app"] -->|SELECT, INSERT and DELETE| Data
 ```
 
 | Role               | Where I use it                                         | What it needs                                                          |
 | ------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------- |
 | `postgres`         | Supabase SQL Editor and an admin session on my machine | Create the roles and schema, set passwords                             |
 | `catalog_migrator` | One-shot migration container                           | Schema usage and create privileges, ownership of the tables it creates |
-| `catalog_app`      | Running API                                            | Schema usage, select and insert on `catalog.services`                  |
+| `catalog_app`      | Running API                                            | Schema usage, select, insert and delete on `catalog.services`          |
 
 I went back and forth on running migrations at API startup. The order would look almost identical. What convinced me was being able to restart the API without handing it a login that can drop its tables.
 
@@ -72,6 +74,7 @@ Expect `UPDATE 1` and `"is_featured":true` on that service. `UPDATE 0` means the
 | ----------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
 | [1](../internal/database/migrations/00001_create_services.sql)          | Creates `catalog.services` and grants app access  | The entire table and every service   |
 | [2](../internal/database/migrations/00002_add_services_is_featured.sql) | Adds `is_featured boolean NOT NULL DEFAULT false` | The column and all its stored values |
+| [3](../internal/database/migrations/00003_allow_catalog_clear.sql)      | Lets the app delete rows from `catalog.services`  | No data. The current API needs it    |
 
 ## The next schema change
 
@@ -91,4 +94,4 @@ Goose records versions in `catalog.goose_db_version`. With a local `MIGRATION_DA
 > [!WARNING]
 > Check the latest applied version before running `down`. Repeating it can drop the entire catalog. Deployments only run `up`.
 
-I tested the old API with migration 2 locally. Its explicit column lists and the default let it keep reading and inserting rows. The reverse direction matters too. The new API requires that column and reports `503` on schema 1. For a rename I'd keep the old column until the rollback version no longer uses it.
+I tested the old API with migration 2 locally. Its explicit column lists and the default let it keep reading and inserting rows. The reverse direction matters too. The new API requires that column and reports `503` until migrations 2 and 3 have run. For a rename I'd keep the old column until the rollback version no longer uses it.

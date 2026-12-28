@@ -8,7 +8,7 @@ I also wanted to try something a little different. Could I get a commit onto the
 
 [Follow a commit through CI](docs/ci.md) · [Check the running build](https://cicd-demo.nabilfikrisp.my.id/api/version) · [Open the live catalog](https://cicd-demo.nabilfikrisp.my.id)
 
-The live catalog is shared. Please use made-up service names and descriptions. Anyone can read them, and they survive restarts.
+The live catalog is shared. Please use made-up service names and descriptions. Anyone can read them. The app clears the whole catalog every hour.
 
 ## Try it locally
 
@@ -22,7 +22,7 @@ Open <http://localhost:3003> once the app is healthy. Compose starts PostgreSQL 
 
 1. Add a service called `billing-api`.
 2. In a second terminal, run `docker compose restart app`.
-3. Refresh the catalog. The row should still be there.
+3. Refresh the catalog. The row should still be there. An hour after the app starts, it clears the catalog.
 
 Restarting the app used to wipe the whole catalog. I still find it a pretty useful first test.
 

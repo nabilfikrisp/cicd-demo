@@ -61,6 +61,6 @@ func run(ctx context.Context) error {
 
 	workerCtx, stopWorker := context.WithCancel(ctx)
 	defer stopWorker()
-	go runWorker(workerCtx, limiter, visitorSweepInterval)
+	go runWorker(workerCtx, services, limiter, catalogClearInterval, visitorSweepInterval)
 	return serveHTTP(ctx, newServer(settings.address, router))
 }
