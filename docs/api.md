@@ -49,7 +49,7 @@ Names are required, case-sensitive and unique. The name limit is 200 characters.
 curl -i http://localhost:3003/api/services
 ```
 
-`GET /api/services` returns `200` and an array of service objects ordered by name. An empty database returns `[]`. There are no update or delete endpoints. Keep personal or sensitive data out of the public demo.
+`GET /api/services` returns `200` and an array of service objects ordered by name. An empty database returns `[]`. There are no update or delete endpoints, but the API [clears the catalog every hour](database.md). Keep personal or sensitive data out of the public demo.
 
 ## When a request fails
 

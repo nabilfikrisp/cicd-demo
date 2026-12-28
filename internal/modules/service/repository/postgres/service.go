@@ -26,6 +26,7 @@ func (r *ServiceRepository) CheckReadiness(ctx context.Context) error {
 		has_schema_privilege('catalog', 'USAGE') AND
 		has_table_privilege('catalog.services', 'SELECT') AND
 		has_table_privilege('catalog.services', 'INSERT') AND
+		has_table_privilege('catalog.services', 'DELETE') AND
 		has_column_privilege('catalog.services', 'is_featured', 'SELECT')`).Scan(&ready)
 	if err != nil {
 		return err
@@ -68,4 +69,11 @@ func (r *ServiceRepository) List(ctx context.Context) ([]domain.Service, error) 
 		return nil, fmt.Errorf("read services: %w", err)
 	}
 	return services, nil
+}
+
+func (r *ServiceRepository) Clear(ctx context.Context) error {
+	if _, err := r.db.ExecContext(ctx, `DELETE FROM catalog.services`); err != nil {
+		return fmt.Errorf("delete services: %w", err)
+	}
+	return nil
 }

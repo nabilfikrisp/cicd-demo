@@ -1,4 +1,4 @@
-import { CircleCheck, Database, Plus, SquarePlus } from "lucide-react";
+import { CircleCheck, Clock3, Plus, SquarePlus } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ServiceDescriptionField, ServiceNameField } from "./ServiceFields";
@@ -118,11 +118,11 @@ function ServiceFormActions({
           )}
         </div>
         <p className="flex items-start gap-2 border-t theme-divider theme-note pt-3">
-          <Database
+          <Clock3
             className="mt-0.5 size-3.5 shrink-0 theme-icon"
             aria-hidden="true"
           />
-          Catalog entries are kept when the app restarts.
+          The catalog clears every hour.
         </p>
       </div>
     </div>

@@ -14,6 +14,7 @@ func (r failingRepository) Create(context.Context, domain.Service) (domain.Servi
 	return domain.Service{}, r.err
 }
 func (r failingRepository) List(context.Context) ([]domain.Service, error) { return nil, r.err }
+func (r failingRepository) Clear(context.Context) error                    { return r.err }
 
 func TestRepositoryErrorsPropagate(t *testing.T) {
 	want := errors.New("repository unavailable")
@@ -23,5 +24,8 @@ func TestRepositoryErrorsPropagate(t *testing.T) {
 	}
 	if _, err := u.List(context.Background()); !errors.Is(err, want) {
 		t.Fatalf("list error = %v", err)
+	}
+	if err := u.Clear(context.Background()); !errors.Is(err, want) {
+		t.Fatalf("clear error = %v", err)
 	}
 }
